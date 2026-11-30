@@ -84,12 +84,12 @@ window.addEventListener("keyup", event => {
 });
 
 //Objeto para colisionar
-const geometryPlane = new THREE.PlaneGeometry(3,3,1,1);
+const geometryPlane = new THREE.PlaneGeometry(0.5,0.5,1,1);
 const materialPlane = new THREE.MeshBasicMaterial({
   color: 0x00ff00,
   side: THREE.DoubleSide
 });
-const rectPlane = new THREE.Mesh(geometryPlane, materialPlane);
+let rectPlane = new THREE.Mesh(geometryPlane, materialPlane);
 scene.add(rectPlane);
 rectPlane.position.x = -2;
 rectPlane.position.y = -2;
@@ -108,27 +108,37 @@ function animate( time ) {
     elapsedTime = 0;
     running.loop(arrayRunning,1.5);
   }
-  console.log(1/delta);
 
   spritePrev.copy(running.sprite.position);
   
   if (keys['KeyW'] || keys['ArrowUp']) {
     running.sprite.position.y += speed*delta;
+    camera.position.y += speed*delta;
   }
   if (keys['KeyS'] || keys['ArrowDown']) {
     running.sprite.position.y -= speed*delta;
+    camera.position.y -= speed*delta;
   }
   if (keys['KeyD'] || keys['ArrowRight']) {
     running.sprite.position.x += speed*delta;
+    camera.position.x += speed*delta;
   }
   if (keys['KeyA'] || keys['ArrowLeft']) {
     running.sprite.position.x -= speed*delta;
+    camera.position.x -= speed*delta;
   }
+  
 
   boxSprite.setFromObject(running.sprite);
   boxPlane.setFromObject(rectPlane);
   if (boxSprite.intersectsBox(boxPlane)) {
-    running.sprite.position.copy(spritePrev);
+    rectPlane.removeFromParent();
+    rectPlane.dispose();
+    rectPlane = new THREE.Mesh(geometryPlane, materialPlane);
+    scene.add(rectPlane);
+    rectPlane.position.x = Math.floor(Math.random() *5);
+    rectPlane.position.y = Math.floor(Math.random() * 5);
+
   }
   
   //mesh.scale.set(mesh.scale.x+0.001,mesh.scale.y+0.001,1);
